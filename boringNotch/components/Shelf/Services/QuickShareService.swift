@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import Defaults
 import Foundation
 import UniformTypeIdentifiers
 
@@ -14,6 +15,24 @@ struct QuickShareProvider: Identifiable, Hashable, Sendable {
     var id: String
     var imageData: Data?
     var supportsRawText: Bool
+}
+
+extension QuickShareProvider {
+    static let localSendID = "LocalSend"
+
+    /// Built-in provider that sends files over the LAN using the LocalSend protocol.
+    static var localSend: QuickShareProvider {
+        QuickShareProvider(id: localSendID, imageData: localSendIconData(), supportsRawText: false)
+    }
+
+    private static func localSendIconData() -> Data? {
+        let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "org.localsend.localsendApp")
+            ?? URL(fileURLWithPath: "/Applications/LocalSend.app")
+        guard FileManager.default.fileExists(atPath: appURL.path) else { return nil }
+        let icon = NSWorkspace.shared.icon(forFile: appURL.path)
+        icon.size = NSSize(width: 64, height: 64)
+        return icon.tiffRepresentation
+    }
 }
 
 class QuickShareService: ObservableObject {
@@ -36,6 +55,13 @@ class QuickShareService: ObservableObject {
     
     @MainActor
     func discoverAvailableProviders() async {
+        // Make LocalSend available immediately so the shelf does not flash a
+        // different provider while the system share services are loading.
+        let localSendProvider = QuickShareProvider.localSend
+        if availableProviders.isEmpty {
+            availableProviders = [localSendProvider]
+        }
+
         let finder = ShareServiceFinder()
 
         // Use simple test items without creating actual temp files
@@ -51,6 +77,8 @@ class QuickShareService: ObservableObject {
 
         for svc in services {
             let title = svc.title
+            // LocalSend replaces AirDrop in the quick share picker.
+            if title == "AirDrop" || title == QuickShareProvider.localSendID { continue }
             let imgData = svc.image.tiffRepresentation
             let supportsRawText = svc.canPerform(withItems: ["Test Text"])
             let provider = QuickShareProvider(id: title, imageData: imgData, supportsRawText: supportsRawText)
@@ -59,11 +87,9 @@ class QuickShareService: ObservableObject {
                 cachedServices[title] = svc
             }
         }
-        
-        if let idx = providers.firstIndex(where: { $0.id == "AirDrop" }) {
-            let ad = providers.remove(at: idx)
-            providers.insert(ad, at: 0)
-        }
+
+        // LocalSend is the primary/default quick share provider.
+        providers.insert(localSendProvider, at: 0)
 
         if !providers.contains(where: { $0.id == "System Share Menu" }) {
             providers.append(QuickShareProvider(id: "System Share Menu", imageData: nil, supportsRawText: true))
@@ -71,6 +97,10 @@ class QuickShareService: ObservableObject {
 
         self.availableProviders = providers
 
+        // Migrate users who previously had AirDrop selected.
+        if Defaults[.quickShareProvider] == "AirDrop" {
+            Defaults[.quickShareProvider] = QuickShareProvider.localSendID
+        }
     }
     
     // MARK: - File Picker
@@ -116,6 +146,13 @@ class QuickShareService: ObservableObject {
         stopSharingAccessingURLs()
         // Start security-scoped access for all file URLs
         sharingAccessingURLs = fileURLs.filter { $0.startAccessingSecurityScopedResource() }
+
+        // LocalSend has its own device picker and transfer lifecycle.
+        if provider.id == QuickShareProvider.localSendID {
+            await LocalSendService.shared.share(items: items, from: view)
+            stopSharingAccessingURLs()
+            return
+        }
 
         // Setup lifecycle delegate to keep notch open during picker/service
         let delegate = SharingStateManager.shared.makeDelegate { [weak self] in
@@ -201,11 +238,6 @@ private class SharingServiceDelegate: NSObject {}
 
 extension QuickShareProvider {
     static var defaultProvider: QuickShareProvider {
-        let svc = QuickShareService.shared
-
-        if let airdrop = svc.availableProviders.first(where: { $0.id == "AirDrop" }) {
-            return airdrop
-        }
-        return svc.availableProviders.first ?? QuickShareProvider(id: "System Share Menu", imageData: nil, supportsRawText: true)
+        QuickShareProvider(id: localSendID, imageData: nil, supportsRawText: false)
     }
 }
