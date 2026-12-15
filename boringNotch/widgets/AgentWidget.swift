@@ -414,6 +414,60 @@ final class AgentWidgetProvider: NotchWidgetProvider {
     }
 }
 
+// MARK: - Focus service
+
+@MainActor
+enum AgentFocusService {
+    static func focus(session: AgentSession) async {
+        guard let focus = session.focus else { return }
+
+        if let urlString = focus.url, !urlString.isEmpty, let url = URL(string: urlString), url.scheme != "rex" {
+            NSWorkspace.shared.open(url)
+            return
+        }
+
+        if AgentState.normalized(focus.kind ?? "") == "rex" || focus.session?.hasPrefix("session:") == true {
+            if let sessionID = focus.session, !sessionID.isEmpty, await showRexSession(sessionID) {
+                return
+            }
+        }
+
+        if let urlString = focus.url, !urlString.isEmpty, let url = URL(string: urlString) {
+            NSWorkspace.shared.open(url)
+            return
+        }
+
+        if let path = focus.path, !path.isEmpty {
+            NSWorkspace.shared.open(URL(fileURLWithPath: path))
+        }
+    }
+
+    private static func showRexSession(_ sessionID: String) async -> Bool {
+        let safe = sessionID
+            .replacingOccurrences(of: "\\", with: "")
+            .replacingOccurrences(of: "\"", with: "")
+        guard safe.hasPrefix("session:") else { return false }
+        let script = """
+        tell application "Rex"
+            repeat with s in every session
+                if (id of s as text) contains "\(safe)" then
+                    show s
+                    activate
+                    return "ok"
+                end if
+            end repeat
+            return "notfound"
+        end tell
+        """
+        do {
+            let result = try await AppleScriptHelper.execute(script)
+            return result?.stringValue == "ok"
+        } catch {
+            return false
+        }
+    }
+}
+
 // MARK: - Views
 
 private func widgetStateColor(_ state: String) -> Color {
@@ -709,7 +763,7 @@ private struct AgentSessionRow: View {
     @ViewBuilder
     private func rowButtons(state: String) -> some View {
         HStack(spacing: 2) {
-            if session.focus?.url != nil || session.focus?.path != nil {
+            if session.focus?.url != nil || session.focus?.path != nil || session.focus?.session != nil {
                 rowButton(symbol: "arrow.up.right.square", help: "Open session") {
                     openFocus()
                 }
@@ -746,12 +800,9 @@ private struct AgentSessionRow: View {
     }
 
     private func openFocus() {
-        if let urlString = session.focus?.url, let url = URL(string: urlString) {
-            NSWorkspace.shared.open(url)
-            return
-        }
-        if let path = session.focus?.path, !path.isEmpty {
-            NSWorkspace.shared.open(URL(fileURLWithPath: path))
+        let target = session
+        Task { @MainActor in
+            await AgentFocusService.focus(session: target)
         }
     }
 }

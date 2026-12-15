@@ -12,6 +12,7 @@ import { hostname } from "node:os"
 
 const HOME = process.env.HOME ?? ""
 const NOTCH = process.env.NOTCH_CLI ?? `${HOME}/.local/bin/notch`
+const REX = process.env.REX_CLI ?? `${HOME}/.local/bin/rex`
 const AGENT_HOST =
   process.env.NOTCH_AGENT_HOST ?? (process.platform === "darwin" ? "mac" : hostname())
 
@@ -45,10 +46,50 @@ async function callNotch(args: string[]): Promise<void> {
   }
 }
 
+async function fetchSessionTitle(ctx: any, sid: string): Promise<string | null> {
+  try {
+    const info = await ctx.session.get({ sessionID: sid })
+    const title = info?.title ?? info?.data?.title ?? info?.info?.title
+    if (typeof title === "string" && title.trim()) return title.trim()
+  } catch {
+    /* title lookup is best-effort */
+  }
+  return null
+}
+
 export default Plugin.define({
   id: "notch-bridge",
   async setup(ctx) {
     const controller = new AbortController()
+    const tracked = new Set<string>()
+    let rexSessionResolved = false
+    let rexSession: string | null = null
+
+    // Resolve the Rex session that hosts this OpenCode server so the widget's
+    // Open button can switch Rex to the right session.
+    const resolveRexSession = async (): Promise<string | null> => {
+      if (rexSessionResolved) return rexSession
+      rexSessionResolved = true
+      if (!process.env.REX_BLOCK && !process.env.REX_SERVER) return null
+      try {
+        if (!existsSync(REX)) return null
+        const proc = Bun.spawn([REX, "session", "inspect", "--json"], {
+          stdout: "pipe",
+          stderr: "ignore",
+          env: process.env,
+        })
+        const output = await new Response(proc.stdout).text()
+        await proc.exited
+        if (proc.exitCode !== 0) return null
+        const data = JSON.parse(output)
+        if (typeof data?.session_id === "string" && data.session_id.length > 0) {
+          rexSession = data.session_id
+        }
+      } catch {
+        /* not running inside Rex */
+      }
+      return rexSession
+    }
 
     void (async () => {
       for await (const event of ctx.event.subscribe({
@@ -59,6 +100,8 @@ export default Plugin.define({
           "session.execution.failed",
           "session.execution.interrupted",
           "session.deleted",
+          "session.updated",
+          "session.renamed",
           "permission.asked",
           "permission.replied",
         ],
@@ -70,10 +113,11 @@ export default Plugin.define({
           if (!sid) continue
 
           if (event.type === "session.execution.started") {
-            const title =
+            const eventTitle =
               (typeof data.title === "string" && data.title) ||
               (typeof data.session?.title === "string" && data.session.title) ||
-              `OpenCode ${sid.slice(-6)}`
+              null
+            const title = eventTitle || (await fetchSessionTitle(ctx, sid)) || `OpenCode ${sid.slice(-6)}`
             const project =
               (typeof data.cwd === "string" && data.cwd) ||
               (typeof data.directory === "string" && data.directory) ||
@@ -82,6 +126,7 @@ export default Plugin.define({
               (typeof data.model === "string" && data.model) ||
               (typeof data.modelID === "string" && data.modelID) ||
               undefined
+            const rex = await resolveRexSession()
             const args = [
               "agent", "start", sid,
               "--title", String(title),
@@ -91,8 +136,29 @@ export default Plugin.define({
               "--state", "working",
               "--focus-path", String(project),
             ]
+            if (rex) args.push("--focus-kind", "rex", "--focus-session", rex)
             if (model) args.push("--model", String(model))
+            tracked.add(sid)
             await callNotch(args)
+            continue
+          }
+
+          if (event.type === "session.updated" || event.type === "session.renamed") {
+            const updatedID =
+              sessionIDOf(data) ??
+              (typeof data.info?.id === "string" ? data.info.id : undefined) ??
+              (typeof data.session?.id === "string" ? data.session.id : undefined)
+            if (!updatedID || !tracked.has(updatedID)) continue
+            const title =
+              (typeof data.title === "string" && data.title) ||
+              (typeof data.info?.title === "string" && data.info.title) ||
+              (typeof data.session?.title === "string" && data.session.title) ||
+              (await fetchSessionTitle(ctx, updatedID))
+            if (title) {
+              await callNotch([
+                "agent", "state", updatedID, "--title", String(title), "--host", AGENT_HOST,
+              ])
+            }
             continue
           }
 
@@ -142,6 +208,7 @@ export default Plugin.define({
           }
 
           if (event.type === "session.deleted") {
+            tracked.delete(sid)
             await callNotch(["agent", "remove", sid])
             continue
           }
