@@ -39,9 +39,34 @@ struct ContentView: View {
     @Default(.showNotHumanFace) var showNotHumanFace
     @Default(.enabledWidgets) var enabledWidgets
     @Default(.agentCompactActivity) var agentCompactActivity
+    @Default(.closedNotchActivity) var closedNotchActivity
 
     private var showAgentCompactActivity: Bool {
         enabledWidgets.contains("agent") && agentCompactActivity && agentStore.hasActiveSessions
+    }
+
+    private var closedActivity: ClosedNotchActivity {
+        let musicActive = musicManager.isPlaying || !musicManager.isPlayerIdle
+        switch closedNotchActivity {
+        case .auto:
+            if musicActive && coordinator.musicLiveActivityEnabled { return .nowPlaying }
+            if showAgentCompactActivity { return .agents }
+            if Defaults[.showNotHumanFace] { return .face }
+            return .none
+        case .nowPlaying:
+            if musicActive { return .nowPlaying }
+            return Defaults[.showNotHumanFace] ? .face : .none
+        case .agents:
+            if showAgentCompactActivity { return .agents }
+            return Defaults[.showNotHumanFace] ? .face : .none
+        case .weather:
+            if enabledWidgets.contains("weather") { return .weather }
+            return Defaults[.showNotHumanFace] ? .face : .none
+        case .face:
+            return Defaults[.showNotHumanFace] ? .face : .none
+        case .none:
+            return .none
+        }
     }
 
     // Shared interactive spring for movement/resizing to avoid conflicting animations
@@ -73,15 +98,15 @@ struct ContentView: View {
         {
             chinWidth = 640
         } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music)
-            && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle)
-            && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed
+            && vm.notchState == .closed && !vm.hideOnClosed
         {
-            chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
-        } else if !coordinator.expandingView.show && vm.notchState == .closed
-            && (!musicManager.isPlaying && musicManager.isPlayerIdle) && !vm.hideOnClosed
-        {
-            if showAgentCompactActivity || Defaults[.showNotHumanFace] {
+            switch closedActivity {
+            case .nowPlaying, .agents, .face:
                 chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
+            case .weather:
+                chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 60)
+            default:
+                break
             }
         }
 
@@ -295,13 +320,16 @@ struct ContentView: View {
                       } else if coordinator.sneakPeek.show && Defaults[.inlineHUD] && (coordinator.sneakPeek.type != .music) && (coordinator.sneakPeek.type != .battery) && vm.notchState == .closed {
                           InlineHUD(type: $coordinator.sneakPeek.type, value: $coordinator.sneakPeek.value, icon: $coordinator.sneakPeek.icon, hoverAnimation: $isHovering, gestureProgress: $gestureProgress)
                               .transition(.opacity)
-                      } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music) && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle) && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed {
+                      } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music) && vm.notchState == .closed && closedActivity == .nowPlaying && (musicManager.isPlaying || !musicManager.isPlayerIdle) && !vm.hideOnClosed {
                           MusicLiveActivity()
                               .frame(alignment: .center)
-                      } else if !coordinator.expandingView.show && vm.notchState == .closed && (!musicManager.isPlaying && musicManager.isPlayerIdle) && showAgentCompactActivity && !vm.hideOnClosed {
+                      } else if !coordinator.expandingView.show && vm.notchState == .closed && closedActivity == .agents && showAgentCompactActivity && !vm.hideOnClosed {
                           AgentCompactLiveActivity()
                               .frame(alignment: .center)
-                      } else if !coordinator.expandingView.show && vm.notchState == .closed && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace] && !vm.hideOnClosed  {
+                      } else if !coordinator.expandingView.show && vm.notchState == .closed && closedActivity == .weather && enabledWidgets.contains("weather") && !vm.hideOnClosed {
+                          WeatherCompactLiveActivity()
+                              .frame(alignment: .center)
+                      } else if !coordinator.expandingView.show && vm.notchState == .closed && closedActivity == .face && Defaults[.showNotHumanFace] && !vm.hideOnClosed  {
                           BoringFaceAnimation()
                        } else if vm.notchState == .open {
                            BoringHeader()

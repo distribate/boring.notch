@@ -18,6 +18,8 @@ struct WidgetsSettings: View {
     @Default(.agentHideDetails) private var agentHideDetails
     @Default(.bridgeEnabled) private var bridgeEnabled
     @Default(.bridgePort) private var bridgePort
+    @Default(.closedNotchActivity) private var closedNotchActivity
+    @Default(.weatherCompactValue) private var weatherCompactValue
 
     @StateObject private var registry = WidgetRegistry.shared
     @StateObject private var bridge = BridgeServer.shared
@@ -69,6 +71,30 @@ struct WidgetsSettings: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+            }
+
+            Section {
+                Picker("Closed notch activity", selection: $closedNotchActivity) {
+                    ForEach(ClosedNotchActivity.allCases) { activity in
+                        Text(activity.title).tag(activity)
+                    }
+                }
+                .pickerStyle(.menu)
+
+                if closedNotchActivity == .weather || (closedNotchActivity == .auto && enabledWidgets.contains("weather")) {
+                    Picker("Weather side value", selection: $weatherCompactValue) {
+                        ForEach(WeatherCompactValue.allCases) { value in
+                            Text(value.title).tag(value)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                }
+            } header: {
+                Text("Closed Notch")
+            } footer: {
+                Text("Auto: Now Playing while music is active, then Agents if they have active sessions, then Face. Weather shows the condition icon on the left and the selected value on the right.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
             if enabledWidgets.contains("weather") {

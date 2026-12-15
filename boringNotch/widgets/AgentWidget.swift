@@ -465,19 +465,20 @@ struct AgentCompactLiveActivity: View {
         let attention = !store.attentionSessions.isEmpty
         let activeCount = store.activeCount
         let accent: Color = attention ? .orange : .green
-        let wingWidth = max(20, vm.effectiveClosedNotchHeight - 12)
+        let wingWidth = max(28, vm.effectiveClosedNotchHeight - 12)
+        let wingHeight = max(0, vm.effectiveClosedNotchHeight - 12)
 
         HStack(spacing: 0) {
             HStack {
                 Image(systemName: attention ? "exclamationmark.triangle.fill" : "sparkles")
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(accent)
             }
-            .frame(width: wingWidth, height: max(0, vm.effectiveClosedNotchHeight - 12), alignment: .center)
+            .frame(width: wingWidth, height: wingHeight, alignment: .center)
 
             Rectangle()
                 .fill(.black)
-                .frame(width: max(0, vm.closedNotchSize.width - 20))
+                .frame(width: max(0, vm.closedNotchSize.width - 6))
 
             HStack(spacing: 2) {
                 if attention {
@@ -491,7 +492,7 @@ struct AgentCompactLiveActivity: View {
                         .monospacedDigit()
                 }
             }
-            .frame(width: wingWidth, height: max(0, vm.effectiveClosedNotchHeight - 12), alignment: .center)
+            .frame(width: wingWidth, height: wingHeight, alignment: .center)
         }
         .frame(height: vm.effectiveClosedNotchHeight, alignment: .center)
     }

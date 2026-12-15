@@ -31,6 +31,44 @@ public enum NotchViews {
     case weather
 }
 
+enum ClosedNotchActivity: String, CaseIterable, Identifiable, Defaults.Serializable {
+    case auto
+    case nowPlaying
+    case agents
+    case weather
+    case face
+    case none
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .auto: return "Auto"
+        case .nowPlaying: return "Now Playing"
+        case .agents: return "Agents"
+        case .weather: return "Weather"
+        case .face: return "Face"
+        case .none: return "None"
+        }
+    }
+}
+
+enum WeatherCompactValue: String, CaseIterable, Identifiable, Defaults.Serializable {
+    case temperature
+    case feelsLike
+    case wind
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .temperature: return "Temperature"
+        case .feelsLike: return "Feels like"
+        case .wind: return "Wind speed"
+        }
+    }
+}
+
 enum SettingsEnum {
     case general
     case about

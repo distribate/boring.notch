@@ -607,6 +607,55 @@ final class WeatherWidgetProvider: NotchWidgetProvider {
     }
 }
 
+struct WeatherCompactLiveActivity: View {
+    @EnvironmentObject var vm: BoringViewModel
+    @ObservedObject private var service = WeatherService.shared
+    @Default(.weatherCompactValue) private var compactValue
+
+    var body: some View {
+        let wingHeight = max(0, vm.effectiveClosedNotchHeight - 12)
+        let wingWidth: CGFloat = 36
+        let snapshot = service.snapshot
+        let current = snapshot?.current
+        let symbol: String = {
+            guard let current else { return "cloud.sun.fill" }
+            return WeatherSymbols.symbol(for: current.weatherCode, isDay: current.isDay)
+        }()
+        let valueText: String = {
+            guard let current else { return "…" }
+            switch compactValue {
+            case .temperature:
+                return formatTemp(current.temperature)
+            case .feelsLike:
+                return formatTemp(current.apparentTemperature)
+            case .wind:
+                return "\(Int(current.windSpeed.rounded())) м/с"
+            }
+        }()
+
+        HStack(spacing: 0) {
+            Image(systemName: symbol)
+                .font(.system(size: 14, weight: .semibold))
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(.white.opacity(0.94))
+                .frame(width: wingWidth, height: wingHeight, alignment: .center)
+
+            Rectangle()
+                .fill(.black)
+                .frame(width: max(0, vm.closedNotchSize.width - 6))
+
+            Text(valueText)
+                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .foregroundStyle(.white.opacity(0.92))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.65)
+                .frame(width: wingWidth, height: wingHeight, alignment: .center)
+        }
+        .frame(height: vm.effectiveClosedNotchHeight, alignment: .center)
+    }
+}
+
 struct WeatherExpandedView: View {
     @ObservedObject private var service = WeatherService.shared
 

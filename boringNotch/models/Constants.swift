@@ -192,6 +192,8 @@ extension Defaults.Keys {
     // MARK: Widgets & Local Bridge
     static let enabledWidgets = Key<[String]>("enabledWidgets", default: ["agent", "weather"])
     static let weatherCity = Key<WeatherCity>("weatherCity", default: WeatherCity.volzhsky)
+    static let closedNotchActivity = Key<ClosedNotchActivity>("closedNotchActivity", default: .auto)
+    static let weatherCompactValue = Key<WeatherCompactValue>("weatherCompactValue", default: .temperature)
     static let agentCompactActivity = Key<Bool>("agentCompactActivity", default: true)
     static let agentNotifyOnDone = Key<Bool>("agentNotifyOnDone", default: true)
     static let agentNotifyOnAttention = Key<Bool>("agentNotifyOnAttention", default: true)
