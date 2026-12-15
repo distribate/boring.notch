@@ -30,6 +30,9 @@ struct TabSelectionView: View {
         if enabledWidgets.contains("agent") {
             result.append(TabModel(label: "Agents", icon: "sparkles", view: .agents))
         }
+        if enabledWidgets.contains("weather") {
+            result.append(TabModel(label: "Weather", icon: "cloud.sun.fill", view: .weather))
+        }
         return result
     }
 

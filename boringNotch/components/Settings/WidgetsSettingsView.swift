@@ -22,6 +22,7 @@ struct WidgetsSettings: View {
     @StateObject private var registry = WidgetRegistry.shared
     @StateObject private var bridge = BridgeServer.shared
     @StateObject private var agentStore = AgentSessionStore.shared
+    @StateObject private var weather = WeatherService.shared
 
     @State private var copiedToken = false
 
@@ -65,6 +66,48 @@ struct WidgetsSettings: View {
                     Text("AI Agents")
                 } footer: {
                     Text("Sessions are pushed by the notch CLI or the OpenCode hook. Active sessions: \(String(agentStore.activeCount)).")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            if enabledWidgets.contains("weather") {
+                Section {
+                    HStack(spacing: 8) {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("City")
+                            Text(weather.city.subtitle.isEmpty ? weather.city.name : "\(weather.city.name) · \(weather.city.subtitle)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Button("Change…") {
+                            WeatherCityPicker.shared.present()
+                        }
+                    }
+                    HStack(spacing: 8) {
+                        if let snapshot = weather.snapshot {
+                            Text("Updated \(snapshot.current.time.replacingOccurrences(of: "T", with: " "))")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        } else if weather.isLoading {
+                            Text("Loading…")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        } else if let error = weather.errorMessage {
+                            Text(error)
+                                .font(.caption)
+                                .foregroundStyle(.orange)
+                        }
+                        Spacer()
+                        Button("Refresh") {
+                            Task { await weather.refresh(force: true) }
+                        }
+                    }
+                } header: {
+                    Text("Weather")
+                } footer: {
+                    Text("Open-Meteo forecast, no API key. The selected city is saved and restored on next launch.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

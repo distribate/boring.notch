@@ -25,6 +25,7 @@ enum BridgePaths {
     static var widgetStateFile: URL { dataDirectory.appendingPathComponent("widget-state.json") }
     static var agentSessionsFile: URL { dataDirectory.appendingPathComponent("agent-sessions.json") }
     static var agentUsageFile: URL { dataDirectory.appendingPathComponent("agent-usage.json") }
+    static var weatherCacheFile: URL { dataDirectory.appendingPathComponent("weather-cache.json") }
 
     static var inboxDirectory: URL {
         let directory = dataDirectory.appendingPathComponent("Inbox", isDirectory: true)

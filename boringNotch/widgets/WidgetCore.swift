@@ -45,6 +45,7 @@ final class WidgetRegistry: ObservableObject {
 
     private init() {
         register(AgentWidgetProvider())
+        register(WeatherWidgetProvider())
     }
 
     func register(_ provider: any NotchWidgetProvider) {

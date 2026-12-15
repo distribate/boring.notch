@@ -20,6 +20,7 @@
 		A1B2C3D4E5F60718293A4B64 /* WidgetCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B74 /* WidgetCore.swift */; };
 		A1B2C3D4E5F60718293A4B65 /* AgentWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B75 /* AgentWidget.swift */; };
 		A1B2C3D4E5F60718293A4B66 /* WidgetsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B76 /* WidgetsSettingsView.swift */; };
+		A1B2C3D4E5F60718293A4B67 /* WeatherWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B77 /* WeatherWidget.swift */; };
 		1113ABC52E80E27000EC13B2 /* ShelfItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1113ABC32E80E27000EC13B2 /* ShelfItemView.swift */; };
 		1113ABC62E80E27000EC13B2 /* ShelfPersistenceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1113ABBE2E80E27000EC13B2 /* ShelfPersistenceService.swift */; };
 		1113ABC82E80E27000EC13B2 /* ShelfItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1113ABB72E80E27000EC13B2 /* ShelfItem.swift */; };
@@ -203,6 +204,7 @@
 		A1B2C3D4E5F60718293A4B74 /* WidgetCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetCore.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B75 /* AgentWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentWidget.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B76 /* WidgetsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetsSettingsView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B77 /* WeatherWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherWidget.swift; sourceTree = "<group>"; };
 		1113ABB72E80E27000EC13B2 /* ShelfItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfItem.swift; sourceTree = "<group>"; };
 		1113ABBA2E80E27000EC13B2 /* QuickLookService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickLookService.swift; sourceTree = "<group>"; };
 		1113ABBC2E80E27000EC13B2 /* ShelfActionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfActionService.swift; sourceTree = "<group>"; };
@@ -796,6 +798,7 @@
 			children = (
 				A1B2C3D4E5F60718293A4B74 /* WidgetCore.swift */,
 				A1B2C3D4E5F60718293A4B75 /* AgentWidget.swift */,
+				A1B2C3D4E5F60718293A4B77 /* WeatherWidget.swift */,
 			);
 			path = widgets;
 			sourceTree = "<group>";
@@ -987,6 +990,7 @@
 				A1B2C3D4E5F60718293A4B63 /* BridgeNotificationService.swift in Sources */,
 				A1B2C3D4E5F60718293A4B64 /* WidgetCore.swift in Sources */,
 				A1B2C3D4E5F60718293A4B65 /* AgentWidget.swift in Sources */,
+				A1B2C3D4E5F60718293A4B67 /* WeatherWidget.swift in Sources */,
 				A1B2C3D4E5F60718293A4B66 /* WidgetsSettingsView.swift in Sources */,
 				B19424092CD0FF01003E5DC2 /* LottieAnimationView.swift in Sources */,
 				B1F747F92EC7E94000F841DB /* LottieView.swift in Sources */,

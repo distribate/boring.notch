@@ -190,7 +190,8 @@ extension Defaults.Keys {
     static let hideTitleBar = Key<Bool>("hideTitleBar", default: true)
 
     // MARK: Widgets & Local Bridge
-    static let enabledWidgets = Key<[String]>("enabledWidgets", default: ["agent"])
+    static let enabledWidgets = Key<[String]>("enabledWidgets", default: ["agent", "weather"])
+    static let weatherCity = Key<WeatherCity>("weatherCity", default: WeatherCity.volzhsky)
     static let agentCompactActivity = Key<Bool>("agentCompactActivity", default: true)
     static let agentNotifyOnDone = Key<Bool>("agentNotifyOnDone", default: true)
     static let agentNotifyOnAttention = Key<Bool>("agentNotifyOnAttention", default: true)

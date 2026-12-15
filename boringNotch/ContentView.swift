@@ -366,6 +366,12 @@ struct ContentView: View {
                         } else {
                             NotchHomeView(albumArtNamespace: albumArtNamespace)
                         }
+                    case .weather:
+                        if enabledWidgets.contains("weather") {
+                            WidgetExpandedSlotView(widgetID: "weather")
+                        } else {
+                            NotchHomeView(albumArtNamespace: albumArtNamespace)
+                        }
                     }
                 }
                 .transition(

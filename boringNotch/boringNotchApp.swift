@@ -423,6 +423,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         setupDragDetectors()
         BridgeServer.shared.startIfNeeded()
+        WeatherService.shared.start()
 
         if coordinator.firstLaunch {
             DispatchQueue.main.async {
