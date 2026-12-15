@@ -31,6 +31,10 @@ build/
 *.app
 *.dSYM
 
+# Python bytecode
+__pycache__/
+*.pyc
+
 # Temporary files
 *.swp
 *.swo

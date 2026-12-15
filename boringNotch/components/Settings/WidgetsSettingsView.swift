@@ -42,7 +42,7 @@ struct WidgetsSettings: View {
                                 .frame(width: 18)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(descriptor.title)
-                                Text(descriptor.id == "agent" ? "AI coding agent sessions and usage" : descriptor.id)
+                                Text(widgetSubtitle(descriptor))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -205,6 +205,17 @@ struct WidgetsSettings: View {
             if bridgeEnabled {
                 bridge.startIfNeeded()
             }
+        }
+    }
+
+    private func widgetSubtitle(_ descriptor: NotchWidgetDescriptor) -> String {
+        switch descriptor.id {
+        case "agent":
+            return "AI coding agent sessions and usage"
+        case "weather":
+            return "Forecast, city picker and closed-notch weather"
+        default:
+            return descriptor.id
         }
     }
 
