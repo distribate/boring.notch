@@ -63,7 +63,9 @@ struct ContentView: View {
             if enabledWidgets.contains("weather") { return .weather }
             return Defaults[.showNotHumanFace] ? .face : .none
         case .face:
-            return Defaults[.showNotHumanFace] ? .face : .none
+            // Explicit Face selection always shows the animation, even if the
+            // legacy "Show cool face animation while inactive" toggle is off.
+            return .face
         case .none:
             return .none
         }
@@ -329,7 +331,7 @@ struct ContentView: View {
                       } else if !coordinator.expandingView.show && vm.notchState == .closed && closedActivity == .weather && enabledWidgets.contains("weather") && !vm.hideOnClosed {
                           WeatherCompactLiveActivity()
                               .frame(alignment: .center)
-                      } else if !coordinator.expandingView.show && vm.notchState == .closed && closedActivity == .face && Defaults[.showNotHumanFace] && !vm.hideOnClosed  {
+                      } else if !coordinator.expandingView.show && vm.notchState == .closed && closedActivity == .face && !vm.hideOnClosed  {
                           BoringFaceAnimation()
                        } else if vm.notchState == .open {
                            BoringHeader()

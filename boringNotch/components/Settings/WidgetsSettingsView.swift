@@ -92,7 +92,7 @@ struct WidgetsSettings: View {
             } header: {
                 Text("Closed Notch")
             } footer: {
-                Text("Auto: Now Playing while music is active, then Agents if they have active sessions, then Face. Weather shows the condition icon on the left and the selected value on the right.")
+                Text("Auto: Now Playing while music is active, then Agents if they have active sessions, then Face (only if the face animation is enabled in Appearance). Explicit choices always show the selected activity; Weather shows the condition icon on the left and the selected value on the right.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
