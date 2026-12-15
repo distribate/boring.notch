@@ -2,7 +2,7 @@
 //  WeatherWidget.swift
 //  boringNotch
 //
-//  Weather widget powered by Open-Meteo (no API key). Default city: Волжский.
+//  Weather widget powered by Open-Meteo (no API key). Default city: Москва.
 //
 
 import AppKit
@@ -20,13 +20,13 @@ struct WeatherCity: Codable, Equatable, Hashable, Defaults.Serializable, Sendabl
     var longitude: Double
     var timezone: String?
 
-    static let volzhsky = WeatherCity(
-        name: "Волжский",
-        admin1: "Волгоградская область",
+    static let moscow = WeatherCity(
+        name: "Москва",
+        admin1: "Москва",
         country: "Россия",
-        latitude: 48.78583,
-        longitude: 44.77973,
-        timezone: "Europe/Volgograd"
+        latitude: 55.75204,
+        longitude: 37.61781,
+        timezone: "Europe/Moscow"
     )
 
     var subtitle: String {

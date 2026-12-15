@@ -21,9 +21,15 @@
 <p align="center">
   <a href="https://trendshift.io/repositories/14815?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-14815" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/14815" alt="TheBoredTeam%2Fboring.notch |    Trendshift" width="250" height="55"/></a>
 </p>
-<!--Welcome to **Boring.Notch**, the coolest way to make your MacBook's notch the star of the show! Forget about those boring status bars—our notch turns into a dynamic music control center, complete with a snazzy visualizer and all the music controls you need. It's like having a mini concert right at the top of your screen! -->
+> [!IMPORTANT]
+> **This is an unofficial fork — [`distribate/boring.notch`](https://github.com/distribate/boring.notch)**, based on upstream Boring Notch **2.7.3**.
+>
+> Fork additions: LocalSend Quick Share (replaces AirDrop), widget system, local bridge + `notch` CLI, AI Agents widget (OpenCode locally and inside OrbStack `w-m`), Rex focus integration, automatic OpenCode Go usage sync, weather widget with selectable city (default **Москва**), and configurable closed-notch activity.
+> Full details, setup and tests: **[FORK.md](FORK.md)**.
+>
+> Upstream links below (DMG release, Homebrew cask, Discord, Ko‑Fi) belong to the original project. The Sparkle updater still points to the upstream feed and may overwrite fork changes if an upstream update is installed.
 
-Say hello to **Boring Notch**, the coolest way to make your MacBook’s notch the star of the show! Say goodbye to boring status bars: with Boring Notch, your notch transforms into a dynamic music control center, complete with a vibrant visualizer and all the essential music controls you need. But that’s just the start! Boring Notch also offers calendar integration, a handy file shelf with AirDrop support, a complete MacOS HUD replacement and more!
+Say hello to **Boring Notch**, the coolest way to make your MacBook’s notch the star of the show! Say goodbye to boring status bars: with Boring Notch, your notch transforms into a dynamic music control center, complete with a vibrant visualizer and all the essential music controls you need. But that’s just the start! Boring Notch also offers calendar integration, a handy file shelf with LocalSend-based Quick Share support (AirDrop replaced in this fork), a complete MacOS HUD replacement and more!
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/2d5f69c1-6e7b-4bc2-a6f1-bb9e27cf88a8" alt="Demo GIF" />
@@ -49,6 +55,9 @@ Say hello to **Boring Notch**, the coolest way to make your MacBook’s notch th
 - Apple Silicon or Intel Mac
 
 ---
+
+> [!NOTE]
+> The downloads and Homebrew cask in this section point to **upstream** releases, not this fork. To build this fork locally, see [FORK.md](FORK.md) and [Building from Source](#building-from-source) below.
 
 ### Option 1: Download and Install Manually
 
@@ -112,11 +121,11 @@ brew install --cask TheBoredTeam/boring-notch/boring-notch
 - [x] Mirror 📷
 - [x] Charging indicator and current percentage 🔋
 - [x] Customizable gesture control 👆🏻
-- [x] Shelf functionality with AirDrop 📚
+- [x] Shelf functionality with AirDrop 📚 (fork: LocalSend Quick Share, AirDrop replaced)
 - [x] Notch sizing customization, finetuning on different display sizes 🖥️
 - [x] System HUD replacements (volume, brightness, backlight) 🎚️💡⌨️
 - [ ] Bluetooth Live Activity (connect/disconnect for bluetooth devices) 
-- [ ] Weather integration ⛅️
+- [x] Weather integration ⛅️ (fork: Open-Meteo, city picker, default Москва)
 - [ ] Customizable Layout options 🛠️
 - [ ] Lock Screen Widgets 🔒
 - [ ] Extension system 🧩
@@ -130,6 +139,17 @@ brew install --cask TheBoredTeam/boring-notch/boring-notch
 > [!NOTE]
 > We’re hard at work on some awesome extensions! Stay tuned, and we’ll keep you updated as soon as they’re released. -->
 
+### Fork additions
+- [x] LocalSend Quick Share provider (replaces AirDrop, device picker, PIN, progress)
+- [x] Widget system with registry, state store, slots and Settings → Widgets
+- [x] Local HTTP bridge (`127.0.0.1:45821`) + `notch` CLI
+- [x] AI Agents widget: compact activity, Agents tab, notifications, usage footer
+- [x] OpenCode integration on macOS and inside OrbStack `w-m`
+- [x] Rex integration: real session titles and Open → switch Rex to the session
+- [x] Automatic OpenCode Go usage sync (5h / week / month)
+- [x] Weather widget (Open-Meteo, persisted city search, default Москва)
+- [x] Configurable closed-notch activity: Auto / Now Playing / Agents / Weather / Face / None
+
 ## Building from Source
 
 ### Prerequisites
@@ -139,9 +159,9 @@ brew install --cask TheBoredTeam/boring-notch/boring-notch
 
 ### Installation
 
-1. **Clone the Repository**:
+1. **Clone the Repository** (fork):
    ```bash
-   git clone https://github.com/TheBoredTeam/boring.notch.git
+   git clone https://github.com/distribate/boring.notch.git
    cd boring.notch
    ```
 
@@ -152,6 +172,18 @@ brew install --cask TheBoredTeam/boring-notch/boring-notch
 
 3. **Build and Run**:
     - Click the "Run" button or press `Cmd + R`. Watch the magic unfold!
+
+### Fork build, CLI and tests
+
+For local ad-hoc builds without an Apple Developer account, build with `ENABLE_HARDENED_RUNTIME=NO` (required because of the bundled `MediaRemoteAdapter.framework`). The exact command is in [FORK.md](FORK.md).
+
+```bash
+cd Tools/notch-cli && ./install.sh       # install ~/.local/bin/notch
+Tools/tests/run-tests.sh                 # unit tests
+Tools/tests/run-tests.sh --live          # + smoke test against running app
+```
+
+Integrations (OpenCode plugin, `w-m` Linux shim, usage LaunchAgent, Rex wrapper): [Tools/integrations/README.md](Tools/integrations/README.md).
 
 ## 🤝 Contributing
 

@@ -8,7 +8,7 @@ This fork of [TheBoredTeam/boring.notch](https://github.com/TheBoredTeam/boring.
 - **AI Agents widget**: compact live activity, Agents tab, notifications, usage footer; works with **OpenCode** on the Mac and inside the OrbStack **`w-m`** VM.
 - **Rex integration**: Session titles and **Open** button that switches Rex to the hosting session (local or remote hosts).
 - **Automatic OpenCode Go usage sync** (5h / week / month + reset countdowns) via LaunchAgent.
-- **Weather widget** (Open-Meteo, no API key) with persisted city search; default **Волжский**.
+- **Weather widget** (Open-Meteo, no API key) with persisted city search; default **Москва**.
 - **Configurable closed-notch activity**: Auto, Now Playing, Agents, Weather (icon + temperature / feels-like / wind), Face, None.
 
 ## Build & install (local macOS)
