@@ -123,6 +123,181 @@ private struct LocalSendPrepareResponse: Codable {
     let files: [String: String]
 }
 
+// MARK: - Self-signed client identity (mTLS)
+
+/// LocalSend v2.2 devices (e.g. the iOS app) require mutual TLS: clients must
+/// present a valid self-signed certificate whose SHA-256 fingerprint matches
+/// the `fingerprint` claimed in the protocol payload. We generate a P-256
+/// self-signed certificate once and persist it in Application Support.
+final class LocalSendIdentity: @unchecked Sendable {
+    static let shared = LocalSendIdentity()
+
+    let identity: SecIdentity?
+    let certificate: SecCertificate?
+    let fingerprint: String
+
+    private static let certificateName = "localsend-identity-cert.der"
+    private static let privateKeyName = "localsend-identity-key.bin"
+
+    private init() {
+        if let loaded = Self.loadOrCreate() {
+            identity = loaded.identity
+            certificate = loaded.certificate
+            fingerprint = loaded.fingerprint
+        } else {
+            identity = nil
+            certificate = nil
+            // Fallback for older HTTP-only devices if generation ever fails.
+            let key = "localSendClientFingerprint"
+            if let existing = UserDefaults.standard.string(forKey: key), !existing.isEmpty {
+                fingerprint = existing
+            } else {
+                let generated = UUID().uuidString.replacingOccurrences(of: "-", with: "")
+                UserDefaults.standard.set(generated, forKey: key)
+                fingerprint = generated
+            }
+        }
+    }
+
+    private static var directory: URL {
+        let fm = FileManager.default
+        let base = (try? fm.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true))
+            ?? fm.temporaryDirectory
+        let dir = base.appendingPathComponent("BoringNotch", isDirectory: true)
+        try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }
+
+    private static func loadOrCreate() -> (identity: SecIdentity, certificate: SecCertificate, fingerprint: String)? {
+        let certURL = directory.appendingPathComponent(certificateName)
+        let keyURL = directory.appendingPathComponent(privateKeyName)
+
+        if let certData = try? Data(contentsOf: certURL),
+           let keyData = try? Data(contentsOf: keyURL),
+           let cert = SecCertificateCreateWithData(nil, certData as CFData),
+           let key = SecKeyCreateWithData(
+               keyData as CFData,
+               [
+                   kSecAttrKeyType: kSecAttrKeyTypeECSECPrimeRandom,
+                   kSecAttrKeyClass: kSecAttrKeyClassPrivate,
+                   kSecAttrKeySizeInBits: 256
+               ] as CFDictionary,
+               nil
+           ),
+           let loadedIdentity = SecIdentityCreate(nil, cert, key) {
+            let fp = SHA256.hash(data: certData).map { String(format: "%02X", $0) }.joined()
+            return (loadedIdentity, cert, fp)
+        }
+
+        guard let created = generate() else { return nil }
+        try? created.certData.write(to: certURL, options: .atomic)
+        try? created.keyData.write(to: keyURL, options: .atomic)
+        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: keyURL.path)
+        return (created.identity, created.certificate, created.fingerprint)
+    }
+
+    private static func generate() -> (identity: SecIdentity, certificate: SecCertificate, certData: Data, keyData: Data, fingerprint: String)? {
+        var error: Unmanaged<CFError>?
+        let attributes: [CFString: Any] = [
+            kSecAttrKeyType: kSecAttrKeyTypeECSECPrimeRandom,
+            kSecAttrKeySizeInBits: 256,
+            kSecAttrIsPermanent: false
+        ]
+        guard let privateKey = SecKeyCreateRandomKey(attributes as CFDictionary, &error),
+              let publicKey = SecKeyCopyPublicKey(privateKey),
+              let publicData = SecKeyCopyExternalRepresentation(publicKey, &error) as Data?,
+              let privateData = SecKeyCopyExternalRepresentation(privateKey, &error) as Data? else {
+            return nil
+        }
+
+        // SubjectPublicKeyInfo for an uncompressed P-256 point.
+        let ecPublicKeyOID: [UInt8] = [0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x02, 0x01]
+        let prime256v1OID: [UInt8] = [0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x03, 0x01, 0x07]
+        let ecdsaSHA256OID: [UInt8] = [0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x04, 0x03, 0x02]
+        let algorithm = lsDER(0x30, lsDEROID(ecPublicKeyOID) + lsDEROID(prime256v1OID))
+        let spki = lsDER(0x30, algorithm + lsDER(0x03, Data([0x00]) + publicData))
+        let name = lsDERName("LocalSend User")
+
+        var serial = [UInt8](repeating: 0, count: 16)
+        _ = SecRandomCopyBytes(kSecRandomDefault, serial.count, &serial)
+        serial[0] &= 0x7F
+
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        formatter.dateFormat = "yyMMddHHmmss'Z'"
+        let notBefore = lsDER(0x17, Data(formatter.string(from: Date(timeIntervalSinceNow: -86400)).utf8))
+        let notAfter = lsDER(0x17, Data(formatter.string(from: Date(timeIntervalSinceNow: 86400 * 365 * 10)).utf8))
+
+        var tbsContent = Data()
+        tbsContent += lsDER(0xA0, lsDERInt(2)) // v3
+        tbsContent += lsDERPositiveInteger(serial)
+        tbsContent += lsDER(0x30, lsDEROID(ecdsaSHA256OID))
+        tbsContent += name
+        tbsContent += lsDER(0x30, notBefore + notAfter)
+        tbsContent += name
+        tbsContent += spki
+        let tbs = lsDER(0x30, tbsContent)
+
+        guard let signature = SecKeyCreateSignature(privateKey, .ecdsaSignatureMessageX962SHA256, tbs as CFData, &error) as Data? else {
+            return nil
+        }
+        let certData = lsDER(0x30, tbs + lsDER(0x30, lsDEROID(ecdsaSHA256OID)) + lsDER(0x03, Data([0x00]) + signature))
+        guard let certificate = SecCertificateCreateWithData(nil, certData as CFData),
+              let identity = SecIdentityCreate(nil, certificate, privateKey) else {
+            return nil
+        }
+        let fingerprint = SHA256.hash(data: certData).map { String(format: "%02X", $0) }.joined()
+        return (identity, certificate, certData, privateData, fingerprint)
+    }
+}
+
+private func lsDERLength(_ length: Int) -> Data {
+    if length < 0x80 { return Data([UInt8(length)]) }
+    var bytes: [UInt8] = []
+    var value = length
+    while value > 0 {
+        bytes.insert(UInt8(value & 0xFF), at: 0)
+        value >>= 8
+    }
+    return Data([0x80 | UInt8(bytes.count)] + bytes)
+}
+
+private func lsDER(_ tag: UInt8, _ content: Data) -> Data {
+    Data([tag]) + lsDERLength(content.count) + content
+}
+
+private func lsDERInt(_ value: Int) -> Data {
+    var bytes: [UInt8] = []
+    var remaining = value
+    if remaining == 0 {
+        bytes = [0]
+    } else {
+        while remaining > 0 {
+            bytes.insert(UInt8(remaining & 0xFF), at: 0)
+            remaining >>= 8
+        }
+        if bytes[0] & 0x80 != 0 { bytes.insert(0, at: 0) }
+    }
+    return lsDER(0x02, Data(bytes))
+}
+
+private func lsDERPositiveInteger(_ bytes: [UInt8]) -> Data {
+    var value = bytes
+    while value.count > 1 && value.first == 0 { value.removeFirst() }
+    if let first = value.first, first & 0x80 != 0 { value.insert(0, at: 0) }
+    return lsDER(0x02, Data(value))
+}
+
+private func lsDEROID(_ content: [UInt8]) -> Data {
+    lsDER(0x06, Data(content))
+}
+
+private func lsDERName(_ commonName: String) -> Data {
+    let attribute = lsDER(0x30, lsDEROID([0x55, 0x04, 0x03]) + lsDER(0x0C, Data(commonName.utf8)))
+    return lsDER(0x30, lsDER(0x31, attribute))
+}
+
 // MARK: - TLS delegate
 
 private final class LocalSendSessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegate, @unchecked Sendable {
@@ -139,7 +314,20 @@ private final class LocalSendSessionDelegate: NSObject, URLSessionDelegate, URLS
         didReceive challenge: URLAuthenticationChallenge,
         completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
     ) {
-        guard challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
+        let method = challenge.protectionSpace.authenticationMethod
+
+        if method == NSURLAuthenticationMethodClientCertificate {
+            let identityInfo = LocalSendIdentity.shared
+            if let identity = identityInfo.identity, let certificate = identityInfo.certificate {
+                let credential = URLCredential(identity: identity, certificates: [certificate], persistence: .none)
+                completionHandler(.useCredential, credential)
+            } else {
+                completionHandler(.performDefaultHandling, nil)
+            }
+            return
+        }
+
+        guard method == NSURLAuthenticationMethodServerTrust,
               let trust = challenge.protectionSpace.serverTrust else {
             completionHandler(.performDefaultHandling, nil)
             return
@@ -190,23 +378,18 @@ private final class LocalSendSessionDelegate: NSObject, URLSessionDelegate, URLS
 
 final class LocalSendClient: @unchecked Sendable {
     static let defaultPort = 53317
-    private static let fingerprintDefaultsKey = "localSendClientFingerprint"
 
     let port: Int
 
     init(port: Int = LocalSendClient.defaultPort) {
         self.port = port
+        _ = LocalSendIdentity.shared
     }
 
     // MARK: Sender identity
 
     private var senderFingerprint: String {
-        if let existing = UserDefaults.standard.string(forKey: Self.fingerprintDefaultsKey), !existing.isEmpty {
-            return existing
-        }
-        let generated = UUID().uuidString.replacingOccurrences(of: "-", with: "")
-        UserDefaults.standard.set(generated, forKey: Self.fingerprintDefaultsKey)
-        return generated
+        LocalSendIdentity.shared.fingerprint
     }
 
     private var senderAlias: String {
@@ -219,7 +402,7 @@ final class LocalSendClient: @unchecked Sendable {
     private func registerPayload(protocol protocolName: String = "https") -> LocalSendRegisterPayload {
         LocalSendRegisterPayload(
             alias: senderAlias,
-            version: "2.1",
+            version: "2.2",
             deviceModel: "macOS",
             deviceType: "desktop",
             fingerprint: senderFingerprint,
@@ -261,7 +444,7 @@ final class LocalSendClient: @unchecked Sendable {
         defer { session.finishTasksAndInvalidate() }
 
         var discovered: [LocalSendDevice] = []
-        let batchSize = 64
+        let batchSize = 128
 
         for start in stride(from: 0, to: targets.count, by: batchSize) {
             let batch = Array(targets[start..<min(start + batchSize, targets.count)])
