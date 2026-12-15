@@ -64,7 +64,7 @@ struct WidgetsSettings: View {
                 } header: {
                     Text("AI Agents")
                 } footer: {
-                    Text("Sessions are pushed by `notch agent` or the OpenCode hook. Active sessions: \(agentStore.activeCount).")
+                    Text("Sessions are pushed by the notch CLI or the OpenCode hook. Active sessions: \(String(agentStore.activeCount)).")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -79,7 +79,7 @@ struct WidgetsSettings: View {
                             .fill(bridge.isRunning ? Color.green : Color.gray)
                             .frame(width: 8, height: 8)
                         if bridge.isRunning, let port = bridge.port {
-                            Text("Running on 127.0.0.1:\(port)")
+                            Text("Running on 127.0.0.1:\(String(port))")
                         } else {
                             Text("Stopped")
                                 .foregroundStyle(.secondary)
@@ -94,8 +94,10 @@ struct WidgetsSettings: View {
                     }
 
                     HStack(spacing: 8) {
-                        Text("Token")
-                        TextField("Token", text: .constant(maskedToken))
+                        Text("Bridge token")
+                            .fixedSize()
+                        TextField("", text: .constant(maskedToken))
+                            .labelsHidden()
                             .textFieldStyle(.roundedBorder)
                             .disabled(true)
                             .font(.system(.caption, design: .monospaced))
@@ -112,7 +114,7 @@ struct WidgetsSettings: View {
                         }
                     }
 
-                    Text("CLI: `notch status` · `notch notify \"Hello\"` · `notch agent start --id demo --title \"My task\"` · `notch usage set opencode --percent 42`")
+                    Text("CLI: notch status · notch notify \"Hello\" · notch agent start demo --title \"My task\" · notch usage set opencode --percent 42")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Text("Bridge file: \(BridgePaths.bridgeFile.path)")

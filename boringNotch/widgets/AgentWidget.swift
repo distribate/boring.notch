@@ -342,8 +342,19 @@ final class AgentUsageStore: ObservableObject {
         load()
     }
 
+    private static let sourceOrder: [String: Int] = [
+        "go 5h": 0,
+        "go week": 1,
+        "go month": 2
+    ]
+
     var sortedEntries: [AgentUsageEntry] {
-        entries.values.sorted { $0.source.localizedCaseInsensitiveCompare($1.source) == .orderedAscending }
+        entries.values.sorted { lhs, rhs in
+            let l = Self.sourceOrder[lhs.source.lowercased()] ?? 100
+            let r = Self.sourceOrder[rhs.source.lowercased()] ?? 100
+            if l != r { return l < r }
+            return lhs.source.localizedCaseInsensitiveCompare(rhs.source) == .orderedAscending
+        }
     }
 
     @discardableResult
@@ -580,11 +591,20 @@ struct AgentExpandedView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
+    private func usageDisplayName(_ source: String) -> String {
+        switch source.lowercased() {
+        case "go 5h": return "Go 5h"
+        case "go week": return "Go week"
+        case "go month": return "Go month"
+        default: return source.capitalized
+        }
+    }
+
     private var usageFooter: some View {
         HStack(spacing: 10) {
             ForEach(usage.sortedEntries) { entry in
                 HStack(spacing: 4) {
-                    Text(entry.source.capitalized)
+                    Text(usageDisplayName(entry.source))
                         .font(.system(size: 9, weight: .semibold, design: .rounded))
                         .foregroundStyle(.gray)
                     if let percent = entry.percent {

@@ -50,7 +50,24 @@ The shim defaults to `host.orb.internal:45821` on Linux; override with `NOTCH_BR
 `notch agent list`. The OpenCode plugin is the single source of notifications for OpenCode
 sessions on both hosts — Rex is not used for OpenCode sessions, so there are no duplicates.
 
-## 4. Generic wrapper (Rex, builds, scripts)
+## 4. Automatic OpenCode Go usage
+
+`usage/install-usage-sync.sh` installs a LaunchAgent (`local.boringnotch.usage-sync`) that runs
+every 5 minutes:
+
+- reads the active `opencode-go` (or legacy `opencode`) credential from `~/.local/share/opencode/opencode.db`;
+- calls the OpenCode Go usage endpoint;
+- pushes `go 5h`, `go week`, `go month` percentages + reset countdowns into the notch usage footer
+  via `notch usage set`.
+
+```bash
+Tools/integrations/usage/install-usage-sync.sh
+# manual run:
+~/.local/bin/opencode-go-usage-notch
+cat ~/.local/state/boringnotch-usage-sync.log
+```
+
+## 5. Generic wrapper (Rex, builds, scripts)
 
 ```bash
 chmod +x Tools/integrations/notch-agent-run.sh
