@@ -58,7 +58,9 @@ final class LocalSendService: ObservableObject {
             }
 
             statusText = "Looking for LocalSend devices…"
-            let devices = await client.discoverDevices()
+            // Include this Mac too: a LocalSend instance running locally is a
+            // valid target (handy for testing and for saving into Downloads).
+            let devices = await client.discoverDevices(includeOwnAddresses: true)
             guard !devices.isEmpty else {
                 presentAlert(
                     title: "No LocalSend devices found",
@@ -305,6 +307,8 @@ final class LocalSendService: ObservableObject {
         field.placeholderString = "PIN"
         alert.accessoryView = field
         alert.window.initialFirstResponder = field
+        alert.window.level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 11)
+        alert.window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
 
         let response = withActivatedApp { alert.runModal() }
         guard response == .alertFirstButtonReturn else { return nil }
@@ -317,6 +321,8 @@ final class LocalSendService: ObservableObject {
         alert.informativeText = message
         alert.alertStyle = .informational
         alert.addButton(withTitle: "OK")
+        alert.window.level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 11)
+        alert.window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         _ = withActivatedApp { alert.runModal() }
     }
 

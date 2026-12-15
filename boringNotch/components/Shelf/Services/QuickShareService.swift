@@ -134,7 +134,18 @@ class QuickShareService: ObservableObject {
             }
         }
 
+        // The notch window is a non-activating panel, so explicitly activate the
+        // app to make the open panel key and receive keyboard input immediately.
+        let previousPolicy = NSApp.activationPolicy()
+        let didChangePolicy = previousPolicy != .regular
+        if didChangePolicy {
+            NSApp.setActivationPolicy(.regular)
+        }
+        NSApp.activate(ignoringOtherApps: true)
         let response = panel.runModal()
+        if didChangePolicy {
+            NSApp.setActivationPolicy(previousPolicy)
+        }
         completion(response)
     }
     
