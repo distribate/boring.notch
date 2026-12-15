@@ -1,8 +1,7 @@
-# Boring Notch fork — LocalSend, widgets, AI agents & weather
+# Boring Notch fork — widgets, AI agents & weather
 
 This fork of [TheBoredTeam/boring.notch](https://github.com/TheBoredTeam/boring.notch) adds:
 
-- **LocalSend as the default Quick Share provider** (replaces AirDrop in the shelf drop zone).
 - **Widget system** with a registry, state store, notch slots and a Settings → **Widgets** pane.
 - **Local bridge** (`127.0.0.1:45821`) + **`notch` CLI** for notifications, agent sessions, usage, shelf files and generic widget state.
 - **AI Agents widget**: compact live activity, Agents tab, notifications, usage footer; works with **OpenCode** on the Mac and inside the OrbStack **`w-m`** VM.

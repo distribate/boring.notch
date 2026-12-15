@@ -11,8 +11,6 @@
 		110029272E84FD4C00035A57 /* TemporaryFileStorageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 110029262E84FD4C00035A57 /* TemporaryFileStorageService.swift */; };
 		1100292A2E8691B400035A57 /* FileShareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 110029292E8691B400035A57 /* FileShareView.swift */; };
 		1100292E2E86940F00035A57 /* QuickShareService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1100292D2E86940F00035A57 /* QuickShareService.swift */; };
-		A1B2C3D4E5F60718293A4B5C /* LocalSendClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* LocalSendClient.swift */; };
-		A1B2C3D4E5F60718293A4B5E /* LocalSendService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5F /* LocalSendService.swift */; };
 		A1B2C3D4E5F60718293A4B60 /* BridgeCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B70 /* BridgeCore.swift */; };
 		A1B2C3D4E5F60718293A4B61 /* BridgeServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B71 /* BridgeServer.swift */; };
 		A1B2C3D4E5F60718293A4B62 /* BridgeRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B72 /* BridgeRouter.swift */; };
@@ -195,8 +193,6 @@
 		110029262E84FD4C00035A57 /* TemporaryFileStorageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemporaryFileStorageService.swift; sourceTree = "<group>"; };
 		110029292E8691B400035A57 /* FileShareView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileShareView.swift; sourceTree = "<group>"; };
 		1100292D2E86940F00035A57 /* QuickShareService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickShareService.swift; sourceTree = "<group>"; };
-		A1B2C3D4E5F60718293A4B5D /* LocalSendClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalSendClient.swift; sourceTree = "<group>"; };
-		A1B2C3D4E5F60718293A4B5F /* LocalSendService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalSendService.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B70 /* BridgeCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeCore.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B71 /* BridgeServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeServer.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B72 /* BridgeRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeRouter.swift; sourceTree = "<group>"; };
@@ -392,8 +388,6 @@
 				1194E87B2EA19E09009C82D6 /* ImageProcessingService.swift */,
 				118EBE282E946B3F00D54B5A /* ShareServiceFinder.swift */,
 				1100292D2E86940F00035A57 /* QuickShareService.swift */,
-				A1B2C3D4E5F60718293A4B5D /* LocalSendClient.swift */,
-				A1B2C3D4E5F60718293A4B5F /* LocalSendService.swift */,
 				110029262E84FD4C00035A57 /* TemporaryFileStorageService.swift */,
 				1113ABCF2E80E6BB00EC13B2 /* ThumbnailService.swift */,
 				1113ABBA2E80E27000EC13B2 /* QuickLookService.swift */,
@@ -982,8 +976,6 @@
 				1163988F2DF5CC870052E6AF /* CalendarModel.swift in Sources */,
 				1153BD9A2D98824300979FB0 /* SpotifyController.swift in Sources */,
 				118EBE292E946B3F00D54B5A /* ShareServiceFinder.swift in Sources */,
-				A1B2C3D4E5F60718293A4B5C /* LocalSendClient.swift in Sources */,
-				A1B2C3D4E5F60718293A4B5E /* LocalSendService.swift in Sources */,
 				A1B2C3D4E5F60718293A4B60 /* BridgeCore.swift in Sources */,
 				A1B2C3D4E5F60718293A4B61 /* BridgeServer.swift in Sources */,
 				A1B2C3D4E5F60718293A4B62 /* BridgeRouter.swift in Sources */,

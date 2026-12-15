@@ -68,21 +68,6 @@ final class BridgeRouter {
         let removed: Int
     }
 
-    private struct LocalSendDeviceInfo: Encodable {
-        let alias: String
-        let deviceModel: String?
-        let deviceType: String?
-        let ip: String
-        let port: Int
-        let fingerprint: String
-        let version: String
-        let https: Bool
-    }
-
-    private struct LocalSendScanResponse: Encodable {
-        let devices: [LocalSendDeviceInfo]
-    }
-
     private init() {}
 
     func route(_ request: BridgeRequest) async -> BridgeResponse {
@@ -155,22 +140,6 @@ final class BridgeRouter {
 
         case ("POST", ["v1", "shelf", "remove"]):
             return handleShelfRemove(request.body)
-
-        case ("GET", ["v1", "localsend", "devices"]):
-            let devices = await LocalSendClient().discoverDevices(includeOwnAddresses: true)
-            let infos = devices.map {
-                LocalSendDeviceInfo(
-                    alias: $0.alias,
-                    deviceModel: $0.deviceModel,
-                    deviceType: $0.deviceType,
-                    ip: $0.ip,
-                    port: $0.port,
-                    fingerprint: $0.fingerprint,
-                    version: $0.version,
-                    https: $0.useHTTPS
-                )
-            }
-            return .json(200, LocalSendScanResponse(devices: infos))
 
         default:
             return .error(404, "Not found: \(request.method) \(request.path)")
