@@ -13,6 +13,13 @@
 		1100292E2E86940F00035A57 /* QuickShareService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1100292D2E86940F00035A57 /* QuickShareService.swift */; };
 		A1B2C3D4E5F60718293A4B5C /* LocalSendClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* LocalSendClient.swift */; };
 		A1B2C3D4E5F60718293A4B5E /* LocalSendService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5F /* LocalSendService.swift */; };
+		A1B2C3D4E5F60718293A4B60 /* BridgeCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B70 /* BridgeCore.swift */; };
+		A1B2C3D4E5F60718293A4B61 /* BridgeServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B71 /* BridgeServer.swift */; };
+		A1B2C3D4E5F60718293A4B62 /* BridgeRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B72 /* BridgeRouter.swift */; };
+		A1B2C3D4E5F60718293A4B63 /* BridgeNotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B73 /* BridgeNotificationService.swift */; };
+		A1B2C3D4E5F60718293A4B64 /* WidgetCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B74 /* WidgetCore.swift */; };
+		A1B2C3D4E5F60718293A4B65 /* AgentWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B75 /* AgentWidget.swift */; };
+		A1B2C3D4E5F60718293A4B66 /* WidgetsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B76 /* WidgetsSettingsView.swift */; };
 		1113ABC52E80E27000EC13B2 /* ShelfItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1113ABC32E80E27000EC13B2 /* ShelfItemView.swift */; };
 		1113ABC62E80E27000EC13B2 /* ShelfPersistenceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1113ABBE2E80E27000EC13B2 /* ShelfPersistenceService.swift */; };
 		1113ABC82E80E27000EC13B2 /* ShelfItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1113ABB72E80E27000EC13B2 /* ShelfItem.swift */; };
@@ -189,6 +196,13 @@
 		1100292D2E86940F00035A57 /* QuickShareService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickShareService.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B5D /* LocalSendClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalSendClient.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B5F /* LocalSendService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalSendService.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B70 /* BridgeCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeCore.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B71 /* BridgeServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeServer.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B72 /* BridgeRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeRouter.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B73 /* BridgeNotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeNotificationService.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B74 /* WidgetCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetCore.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B75 /* AgentWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentWidget.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B76 /* WidgetsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetsSettingsView.swift; sourceTree = "<group>"; };
 		1113ABB72E80E27000EC13B2 /* ShelfItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfItem.swift; sourceTree = "<group>"; };
 		1113ABBA2E80E27000EC13B2 /* QuickLookService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickLookService.swift; sourceTree = "<group>"; };
 		1113ABBC2E80E27000EC13B2 /* ShelfActionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfActionService.swift; sourceTree = "<group>"; };
@@ -567,6 +581,8 @@
 		14CEF4142C5CAED300855D72 /* boringNotch */ = {
 			isa = PBXGroup;
 			children = (
+				A1B2C3D4E5F60718293A4B81 /* widgets */,
+				A1B2C3D4E5F60718293A4B80 /* bridge */,
 				11F748672EC9AC9600F841DB /* XPCHelperClient */,
 				116398942DF5D6B40052E6AF /* Providers */,
 				14288DE22C6E016F00B9F80C /* observers */,
@@ -723,6 +739,7 @@
 		B18654302C6F4590000B926A /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				A1B2C3D4E5F60718293A4B76 /* WidgetsSettingsView.swift */,
 				11F748832ECB27DC00F841DB /* MusicSlotConfigurationView.swift */,
 				11C5E3152DFE88510065821E /* SettingsView.swift */,
 				11C5E3112DFE85970065821E /* SettingsWindowController.swift */,
@@ -761,6 +778,26 @@
 				B1C4489A2C97376A001F0858 /* TipStore.swift */,
 			);
 			path = Tips;
+			sourceTree = "<group>";
+		};
+		A1B2C3D4E5F60718293A4B80 /* bridge */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D4E5F60718293A4B70 /* BridgeCore.swift */,
+				A1B2C3D4E5F60718293A4B71 /* BridgeServer.swift */,
+				A1B2C3D4E5F60718293A4B72 /* BridgeRouter.swift */,
+				A1B2C3D4E5F60718293A4B73 /* BridgeNotificationService.swift */,
+			);
+			path = bridge;
+			sourceTree = "<group>";
+		};
+		A1B2C3D4E5F60718293A4B81 /* widgets */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D4E5F60718293A4B74 /* WidgetCore.swift */,
+				A1B2C3D4E5F60718293A4B75 /* AgentWidget.swift */,
+			);
+			path = widgets;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -944,6 +981,13 @@
 				118EBE292E946B3F00D54B5A /* ShareServiceFinder.swift in Sources */,
 				A1B2C3D4E5F60718293A4B5C /* LocalSendClient.swift in Sources */,
 				A1B2C3D4E5F60718293A4B5E /* LocalSendService.swift in Sources */,
+				A1B2C3D4E5F60718293A4B60 /* BridgeCore.swift in Sources */,
+				A1B2C3D4E5F60718293A4B61 /* BridgeServer.swift in Sources */,
+				A1B2C3D4E5F60718293A4B62 /* BridgeRouter.swift in Sources */,
+				A1B2C3D4E5F60718293A4B63 /* BridgeNotificationService.swift in Sources */,
+				A1B2C3D4E5F60718293A4B64 /* WidgetCore.swift in Sources */,
+				A1B2C3D4E5F60718293A4B65 /* AgentWidget.swift in Sources */,
+				A1B2C3D4E5F60718293A4B66 /* WidgetsSettingsView.swift in Sources */,
 				B19424092CD0FF01003E5DC2 /* LottieAnimationView.swift in Sources */,
 				B1F747F92EC7E94000F841DB /* LottieView.swift in Sources */,
 				B1C974342C642B6D0000E707 /* MarqueeTextView.swift in Sources */,

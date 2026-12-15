@@ -188,6 +188,17 @@ extension Defaults.Keys {
     static let customAccentColorData = Key<Data?>("customAccentColorData", default: nil)
     // Show or hide the title bar
     static let hideTitleBar = Key<Bool>("hideTitleBar", default: true)
+
+    // MARK: Widgets & Local Bridge
+    static let enabledWidgets = Key<[String]>("enabledWidgets", default: ["agent"])
+    static let agentCompactActivity = Key<Bool>("agentCompactActivity", default: true)
+    static let agentNotifyOnDone = Key<Bool>("agentNotifyOnDone", default: true)
+    static let agentNotifyOnAttention = Key<Bool>("agentNotifyOnAttention", default: true)
+    static let agentNotifySound = Key<Bool>("agentNotifySound", default: true)
+    static let agentHideDetails = Key<Bool>("agentHideDetails", default: false)
+    static let bridgeEnabled = Key<Bool>("bridgeEnabled", default: true)
+    static let bridgePort = Key<Int>("bridgePort", default: 45821)
+    static let bridgeToken = Key<String>("bridgeToken", default: "")
     
     // Helper to determine the default media controller based on NowPlaying deprecation status
     static var defaultMediaController: MediaControllerType {

@@ -1,0 +1,163 @@
+//
+//  WidgetsSettingsView.swift
+//  boringNotch
+//
+//  Settings for the widget system, agent widget and the local bridge.
+//
+
+import AppKit
+import Defaults
+import SwiftUI
+
+struct WidgetsSettings: View {
+    @Default(.enabledWidgets) private var enabledWidgets
+    @Default(.agentCompactActivity) private var agentCompactActivity
+    @Default(.agentNotifyOnDone) private var agentNotifyOnDone
+    @Default(.agentNotifyOnAttention) private var agentNotifyOnAttention
+    @Default(.agentNotifySound) private var agentNotifySound
+    @Default(.agentHideDetails) private var agentHideDetails
+    @Default(.bridgeEnabled) private var bridgeEnabled
+    @Default(.bridgePort) private var bridgePort
+
+    @StateObject private var registry = WidgetRegistry.shared
+    @StateObject private var bridge = BridgeServer.shared
+    @StateObject private var agentStore = AgentSessionStore.shared
+
+    @State private var copiedToken = false
+
+    private var agentEnabled: Bool {
+        enabledWidgets.contains("agent")
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                ForEach(registry.descriptors) { descriptor in
+                    Toggle(isOn: widgetBinding(descriptor)) {
+                        HStack(spacing: 8) {
+                            Image(systemName: descriptor.icon)
+                                .frame(width: 18)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(descriptor.title)
+                                Text(descriptor.id == "agent" ? "AI coding agent sessions and usage" : descriptor.id)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+            } header: {
+                Text("Widgets")
+            } footer: {
+                Text("Enabled widgets add their own tab and/or compact live activity to the notch.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            if agentEnabled {
+                Section {
+                    Toggle("Compact live activity", isOn: $agentCompactActivity)
+                    Toggle("Notify when an agent needs attention", isOn: $agentNotifyOnAttention)
+                    Toggle("Notify when an agent finishes or fails", isOn: $agentNotifyOnDone)
+                    Toggle("Play sound with agent notifications", isOn: $agentNotifySound)
+                    Toggle("Hide session titles and messages", isOn: $agentHideDetails)
+                } header: {
+                    Text("AI Agents")
+                } footer: {
+                    Text("Sessions are pushed by `notch agent` or the OpenCode hook. Active sessions: \(agentStore.activeCount).")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Section {
+                Toggle("Enable local bridge", isOn: $bridgeEnabled)
+
+                if bridgeEnabled {
+                    HStack(spacing: 8) {
+                        Circle()
+                            .fill(bridge.isRunning ? Color.green : Color.gray)
+                            .frame(width: 8, height: 8)
+                        if bridge.isRunning, let port = bridge.port {
+                            Text("Running on 127.0.0.1:\(port)")
+                        } else {
+                            Text("Stopped")
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                    }
+
+                    if let error = bridge.lastError, !error.isEmpty {
+                        Text(error)
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                    }
+
+                    HStack(spacing: 8) {
+                        Text("Token")
+                        TextField("Token", text: .constant(maskedToken))
+                            .textFieldStyle(.roundedBorder)
+                            .disabled(true)
+                            .font(.system(.caption, design: .monospaced))
+                        Button(copiedToken ? "Copied" : "Copy") {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(bridge.token, forType: .string)
+                            copiedToken = true
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                                copiedToken = false
+                            }
+                        }
+                        Button("Regenerate") {
+                            _ = bridge.regenerateToken()
+                        }
+                    }
+
+                    Text("CLI: `notch status` · `notch notify \"Hello\"` · `notch agent start --id demo --title \"My task\"` · `notch usage set opencode --percent 42`")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Text("Bridge file: \(BridgePaths.bridgeFile.path)")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                        .textSelection(.enabled)
+                }
+            } header: {
+                Text("Local API & CLI")
+            } footer: {
+                Text("The bridge listens only on 127.0.0.1 and requires the bearer token for every request except /v1/health.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+        .navigationTitle("Widgets")
+        .onAppear {
+            if bridgeEnabled {
+                bridge.startIfNeeded()
+            }
+        }
+    }
+
+    private var maskedToken: String {
+        guard bridge.token.count > 10 else { return String(repeating: "•", count: 12) }
+        let prefix = bridge.token.prefix(4)
+        let suffix = bridge.token.suffix(4)
+        return "\(prefix)…\(suffix)"
+    }
+
+    private func widgetBinding(_ descriptor: NotchWidgetDescriptor) -> Binding<Bool> {
+        Binding(
+            get: { enabledWidgets.contains(descriptor.id) },
+            set: { newValue in
+                var ids = enabledWidgets
+                if newValue {
+                    if !ids.contains(descriptor.id) {
+                        ids.append(descriptor.id)
+                    }
+                } else {
+                    ids.removeAll { $0 == descriptor.id }
+                }
+                enabledWidgets = ids
+            }
+        )
+    }
+}
