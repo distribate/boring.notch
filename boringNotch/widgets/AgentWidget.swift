@@ -679,6 +679,7 @@ private struct AgentSessionRow: View {
         if hideDetails { return AgentState.label(session.state) }
         var parts: [String] = []
         if let project = session.project, !project.isEmpty { parts.append(project) }
+        if let host = session.host, !host.isEmpty { parts.append("@\(host)") }
         if let agent = session.agent, !agent.isEmpty { parts.append(agent) }
         if let message = session.message, !message.isEmpty { parts.append(message) }
         return parts.joined(separator: " · ")

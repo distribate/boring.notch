@@ -31,7 +31,26 @@ Restart OpenCode. The plugin pushes session events to the notch:
 
 The CLI is looked up at `~/.local/bin/notch`, override with `NOTCH_CLI=/path/to/notch`.
 
-## 3. Generic wrapper (Rex, builds, scripts)
+## 3. Agents inside OrbStack VM (w-m / Linux)
+
+The VM has no access to the Mac sandbox container, but OrbStack exposes the Mac loopback
+through `host.orb.internal`. Confirmed working: `http://host.orb.internal:45821/v1/health` → 200.
+
+Install the portable Python shim and plugin inside the VM:
+
+```bash
+orb -m w-m sh -lc 'mkdir -p ~/.local/bin ~/.config/opencode/plugins/notch-bridge'
+base64 < Tools/notch-cli/notch-linux.py | orb -m w-m sh -lc 'base64 -d > ~/.local/bin/notch && chmod +x ~/.local/bin/notch'
+base64 < Tools/integrations/opencode/notch-bridge.ts | orb -m w-m sh -lc 'base64 -d > ~/.config/opencode/plugins/notch-bridge/index.ts'
+orb -m w-m ~/.local/bin/notch status
+```
+
+The shim defaults to `host.orb.internal:45821` on Linux; override with `NOTCH_BRIDGE_HOST` /
+`NOTCH_BRIDGE_PORT`. Sessions report a host label (`@w-m` / `@mac`), visible in the widget and
+`notch agent list`. The OpenCode plugin is the single source of notifications for OpenCode
+sessions on both hosts — Rex is not used for OpenCode sessions, so there are no duplicates.
+
+## 4. Generic wrapper (Rex, builds, scripts)
 
 ```bash
 chmod +x Tools/integrations/notch-agent-run.sh

@@ -1,5 +1,6 @@
 import { Plugin } from "@opencode/plugin"
 import { existsSync } from "node:fs"
+import { hostname } from "node:os"
 
 /**
  * OpenCode → Boring Notch bridge.
@@ -11,6 +12,8 @@ import { existsSync } from "node:fs"
 
 const HOME = process.env.HOME ?? ""
 const NOTCH = process.env.NOTCH_CLI ?? `${HOME}/.local/bin/notch`
+const AGENT_HOST =
+  process.env.NOTCH_AGENT_HOST ?? (process.platform === "darwin" ? "mac" : hostname())
 
 type AnyRecord = Record<string, any>
 
@@ -84,6 +87,7 @@ export default Plugin.define({
               "--title", String(title),
               "--project", String(project),
               "--agent", "opencode",
+              "--host", AGENT_HOST,
               "--state", "working",
               "--focus-path", String(project),
             ]
@@ -95,7 +99,9 @@ export default Plugin.define({
           if (event.type === "session.text.ended") {
             const msg = textMessage(data.text)
             if (msg) {
-              await callNotch(["agent", "state", sid, "--state", "working", "--message", msg])
+              await callNotch([
+                "agent", "state", sid, "--state", "working", "--message", msg, "--host", AGENT_HOST,
+              ])
             }
             continue
           }
@@ -104,30 +110,34 @@ export default Plugin.define({
             const what =
               textMessage(data.title ?? data.message ?? data.action ?? data.permission ?? "Permission requested") ??
               "Permission requested"
-            await callNotch(["agent", "state", sid, "--state", "waiting_permission", "--message", what])
+            await callNotch([
+              "agent", "state", sid, "--state", "waiting_permission", "--message", what, "--host", AGENT_HOST,
+            ])
             continue
           }
 
           if (event.type === "permission.replied") {
-            await callNotch(["agent", "state", sid, "--state", "working", "--message", "Permission answered"])
+            await callNotch([
+              "agent", "state", sid, "--state", "working", "--message", "Permission answered", "--host", AGENT_HOST,
+            ])
             continue
           }
 
           if (event.type === "session.idle") {
-            await callNotch(["agent", "state", sid, "--state", "done"])
+            await callNotch(["agent", "state", sid, "--state", "done", "--host", AGENT_HOST])
             continue
           }
 
           if (event.type === "session.execution.failed") {
             const msg = textMessage(data.error?.message ?? data.message ?? data.error ?? "Execution failed")
-            const args = ["agent", "end", sid, "--state", "error"]
+            const args = ["agent", "end", sid, "--state", "error", "--host", AGENT_HOST]
             if (msg) args.push("--message", msg)
             await callNotch(args)
             continue
           }
 
           if (event.type === "session.execution.interrupted") {
-            await callNotch(["agent", "end", sid, "--state", "cancelled"])
+            await callNotch(["agent", "end", sid, "--state", "cancelled", "--host", AGENT_HOST])
             continue
           }
 

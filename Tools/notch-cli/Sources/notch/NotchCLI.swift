@@ -531,6 +531,7 @@ struct NotchCLI {
                 var line = "\(state.padding(toLength: 18, withPad: " ", startingAt: 0)) \(id)  \(title)"
                 var meta: [String] = []
                 if !project.isEmpty { meta.append(project) }
+                if let host = session["host"] as? String, !host.isEmpty { meta.append("@\(host)") }
                 if !agent.isEmpty { meta.append(agent) }
                 if !meta.isEmpty { line += " [\(meta.joined(separator: " · "))]" }
                 if !message.isEmpty { line += " — \(message)" }
